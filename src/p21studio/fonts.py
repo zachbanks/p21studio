@@ -188,9 +188,18 @@ def load(font: str | None, size: int, bold: bool = False) -> tuple[ImageFont.Fre
         path, _, idx = path.rpartition("#")
         index = int(idx)
     try:
-        return ImageFont.truetype(path, size, index=index), bold
+        loaded = ImageFont.truetype(path, size, index=index)
     except OSError:
         return ImageFont.load_default(size), bold
+    if bold:
+        # A variable font holds its bold style in the one file. Fake bold thickens each glyph
+        # but does not widen its space, so the characters come too close together.
+        try:
+            loaded.set_variation_by_name("Bold")
+            bold = False
+        except (OSError, ValueError, AttributeError):
+            pass  # a static font, or a variable font with no style named Bold
+    return loaded, bold
 
 
 def describe(font: str | None, bold: bool = False) -> str:
