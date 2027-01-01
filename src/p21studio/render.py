@@ -168,30 +168,59 @@ class _Face:
         return self.font.getlength(s) + 2 * self.stroke
 
 
+def _wrap_paragraph(para: str, face: _Face, max_w: float, break_words: bool) -> list[str]:
+    """Fill each line as far as it goes (greedy)."""
+    lines: list[str] = []
+    cur = ""
+    for tok in _WORD_RE.findall(para):
+        if face.width(cur + tok) <= max_w or not cur:
+            if face.width(tok) > max_w and len(tok) > 1 and break_words:
+                for c in tok:  # break an over-long word by character
+                    if face.width(cur + c) <= max_w or not cur:
+                        cur += c
+                    else:
+                        lines.append(cur.rstrip())
+                        cur = c
+            else:
+                cur += tok
+        elif tok[0] in _NO_LINE_START:
+            cur += tok  # kinsoku: keep closing punctuation on the previous line
+        else:
+            lines.append(cur.rstrip())
+            cur = tok.lstrip()
+    lines.append(cur.rstrip())
+    return lines
+
+
+def _balance(para: str, face: _Face, lines: list[str], break_words: bool) -> list[str]:
+    """Wrap again at the narrowest width that keeps the line count, so the last line is not a lone short word.
+
+    No line gets wider than the widest line of `lines`, so text that fitted its box still fits.
+    """
+    if len(lines) < 2:
+        return lines
+    # Not narrower than the widest word with its space: a narrower width would break that word by character.
+    lo = int(max(face.width(tok) for tok in _WORD_RE.findall(para))) + 1
+    hi = int(max(face.width(line) for line in lines)) + 1
+    best = lines
+    while lo < hi:
+        mid = (lo + hi) // 2
+        trial = _wrap_paragraph(para, face, mid, break_words)
+        if len(trial) == len(lines):
+            best, hi = trial, mid
+        else:
+            lo = mid + 1
+    return best
+
+
 def _wrap(text: str, face: _Face, max_w: float, wrap: bool, break_words: bool = True) -> list[str]:
     lines: list[str] = []
     for para in text.split("\n"):
         if not wrap or face.width(para) <= max_w:
             lines.append(para)
             continue
-        cur = ""
-        for tok in _WORD_RE.findall(para):
-            if face.width(cur + tok) <= max_w or not cur:
-                if face.width(tok) > max_w and len(tok) > 1 and break_words:
-                    for c in tok:  # break an over-long word by character
-                        if face.width(cur + c) <= max_w or not cur:
-                            cur += c
-                        else:
-                            lines.append(cur.rstrip())
-                            cur = c
-                else:
-                    cur += tok
-            elif tok[0] in _NO_LINE_START:
-                cur += tok  # kinsoku: keep closing punctuation on the previous line
-            else:
-                lines.append(cur.rstrip())
-                cur = tok.lstrip()
-        lines.append(cur.rstrip())
+        greedy = _wrap_paragraph(para, face, max_w, break_words)
+        lines += _balance(para, face, greedy, break_words)
     return lines
 
 

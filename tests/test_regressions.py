@@ -283,3 +283,34 @@ def test_a_clock_time_is_not_split_at_its_colons():
     from p21studio.render import _WORD_RE
 
     assert _WORD_RE.findall("PIS: 2027-01-01 17:39:46") == ["PIS: ", "2027-01-01 ", "17:39:46"]
+
+
+class TenDotFace:
+    """A font where each character is 10 dots wide."""
+
+    def width(self, text: str) -> float:
+        return 10 * len(text)
+
+
+def wrapped(text: str, max_width: int) -> list[str]:
+    from p21studio.render import _wrap
+
+    return _wrap(text, TenDotFace(), max_width, True)
+
+
+def test_wrapped_lines_are_balanced_so_no_short_word_is_left_alone():
+    assert wrapped("GARAGE BIN 4", 100) == ["GARAGE", "BIN 4"]
+
+
+def test_balance_keeps_the_number_of_lines_and_makes_no_line_wider_than_the_box():
+    lines = wrapped("UniFi Entry Sensor Accessories", 190)
+
+    assert lines == ["UniFi Entry", "Sensor Accessories"]
+
+
+def test_a_line_break_in_the_text_is_kept_and_each_part_is_balanced_alone():
+    assert wrapped("One\nGARAGE BIN 4", 100) == ["One", "GARAGE", "BIN 4"]
+
+
+def test_text_that_fits_on_one_line_stays_on_one_line():
+    assert wrapped("Garage Bin 4", 120) == ["Garage Bin 4"]
