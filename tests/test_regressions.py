@@ -277,3 +277,9 @@ def test_running_out_of_labels_is_reported(tmp_path, monkeypatch):
     assert res["printed"] == 2 and res["uncertain"] == [3] and res["not_sent"] == 1
     assert any("ラベル切れ" in w for w in res["results"][2]["warnings"])
     assert len(made[0].printed) == 2
+
+
+def test_a_clock_time_is_not_split_at_its_colons():
+    from p21studio.render import _WORD_RE
+
+    assert _WORD_RE.findall("PIS: 2027-01-01 17:39:46") == ["PIS: ", "2027-01-01 ", "17:39:46"]

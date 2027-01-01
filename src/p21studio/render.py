@@ -141,7 +141,7 @@ _NO_LINE_START = set("・、。，．,.)）]］}｝」』】〉》〕ー～!！?
 _VERTICAL_ROTATE = set("ー－—―‐-〜～…‥()（）「」『』【】[]［］{}｛｝<>＜＞〈〉《》〔〕=＝→←")
 _VERTICAL_SHIFT = set("、。，．")
 _SMALL_KANA = set("ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ")
-_WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ'’\-_.@/#%&+]+\s*|\s+|.", re.S)
+_WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ'’\-_.:@/#%&+]+\s*|\s+|.", re.S)
 
 
 class _Face:
