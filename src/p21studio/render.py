@@ -233,6 +233,8 @@ def _render_text(el: dict, w: int, h: int, base: Path, warnings: list[str], i: i
     mask = Image.new("L", (w, h), 0)
     if not text.strip():
         return mask
+    if el["font"] == "auto":
+        el["font"] = fonts.auto_family(text, el["bold"])
     base_layout = _layout_v if el["vertical"] else _layout_h
     # prefer keeping words whole; break inside words only when nothing else fits
     break_words = False

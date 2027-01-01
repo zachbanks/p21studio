@@ -143,6 +143,33 @@ def resolve(font: str | None = "auto", bold: bool = False) -> tuple[str | None, 
     return (str(m), bold) if m else (None, False)
 
 
+# Tried in order for text that "auto" would otherwise draw with a Japanese font.
+LATIN_FAMILIES = ("Arial", "Helvetica", "DejaVu Sans")
+_PROBE_SIZE = 24
+
+
+def auto_family(text: str, bold: bool = False) -> str:
+    """Pick the font family that "auto" uses for this text.
+
+    A Japanese font spaces Latin letters badly, so text that a Latin font can
+    draw in full gets that font. Other text keeps the Japanese-first default.
+
+    Args:
+        text: The text to draw.
+        bold: Whether the text is bold.
+
+    Returns:
+        A family from LATIN_FAMILIES, or "auto" for the default order in PREFERRED.
+    """
+    for family in LATIN_FAMILIES:
+        if lookup(family, bold) is None:
+            continue
+        face, _ = load(family, _PROBE_SIZE, bold)
+        if not missing_glyphs(face, text):
+            return family
+    return "auto"
+
+
 def exists(font: str | None) -> bool:
     return not font or font.strip() == "auto" or lookup(font.strip(), False) is not None
 

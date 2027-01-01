@@ -42,7 +42,8 @@ Quick one-offs: `p21 print -t "text\nsecond line"` or `p21 print image.png`.
 - Knock-out text: a filled `rect`, then `text` with `"color": "white"` on top (later elements draw on top).
 - Variables: `{{name}}` with `"variables": {...}` or `--var name=value`; batch with `--csv file.csv`;
   built-ins `{{date}}`, `{{date:%m/%d}}`, `{{time}}`, `{{n}}` (row number).
-- Fonts: `"auto"` picks an installed Japanese-capable font; list others with `p21 fonts --json`. A family name
+- Fonts: `"auto"` picks a Latin font (Arial, Helvetica, DejaVu Sans) when it can draw all the text, else an installed
+  Japanese-capable font; list others with `p21 fonts --json`. A family name
   or a font file path works; an unknown name produces a warning and falls back to auto.
 - `size` is the font em size, so glyphs are slightly smaller than the number (and the reported size can exceed h a bit).
 
