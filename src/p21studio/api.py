@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import threading
 from pathlib import Path
 
@@ -87,8 +88,12 @@ def print_labels(
     values: dict | None = None,
     rows: list[dict] | None = None,
     force: bool = False,
+    printer: P21 | None = None,
 ) -> dict:
-    """Render and print. Never resends a job; on a mid-batch failure returns what was printed."""
+    """Render and print. Never resends a job; on a mid-batch failure returns what was printed.
+
+    `printer` is an open connection to print on and to leave open (`device` is then not used).
+    """
     label = labelmod.normalize(label)
     results: list[dict] = []
     warnings: list[str] = []
@@ -101,13 +106,14 @@ def print_labels(
         rendered.append(r)
     if errors and not force:
         raise RenderErrors("描画できない要素があるので印刷しません:\n" + "\n".join(dict.fromkeys(errors)))
-    spec = resolve_device(device)
+    spec = printer.device if printer else resolve_device(device)
     media = label["media"]
     copies = copies if copies is not None else label.get("copies", 1)
     copies = max(1, min(99, int(copies)))
     density = density if density is not None else label.get("density", 15)
     error = None
-    with printer_lock, P21(spec) as p:
+    with printer_lock, contextlib.ExitStack() as stack:
+        p = printer or stack.enter_context(P21(spec))
         if hasattr(p.transport, "design_orientation"):  # mock: save the image the way it was designed
             p.transport.design_orientation = label.get("orientation", "landscape")
         for r in rendered:

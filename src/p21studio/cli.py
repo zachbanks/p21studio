@@ -118,6 +118,12 @@ def cmd_print(args) -> int:
     return EXIT_OK if res["ok"] else EXIT_ERROR
 
 
+def cmd_hold(args) -> int:
+    from . import hold
+
+    return hold.run(args.device, args.ping)
+
+
 def cmd_scan(args) -> int:
     from . import discovery
 
@@ -310,6 +316,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--dry-run", action="store_true", help="ジョブを作るだけで送信しない")
     s.add_argument("--force", action="store_true", help="描画できない要素があっても印刷する")
     s.set_defaults(func=cmd_print)
+
+    s = sub.add_parser("hold", parents=[common], help="接続を保ったまま、標準入力の JSON 1 行ごとに 1 枚印刷する（常駐サービス用）")
+    s.add_argument("--ping", type=float, default=5.0, help="待機中にプリンタの状態を確認する間隔（秒）")
+    s.set_defaults(func=cmd_hold)
 
     s = sub.add_parser("scan", parents=[common], help="プリンタを探す")
     s.add_argument("--no-ble", action="store_true", help="BLE スキャンをしない")
