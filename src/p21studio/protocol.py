@@ -96,7 +96,7 @@ def beep_command(on: bool) -> bytes:
 def timeout_command(minutes: int) -> bytes:
     if minutes not in TIMEOUT_MINUTES:
         raise ValueError("timeout must be one of 0, 15, 30, 60 minutes")
-    return b"TIMEOUT " + bytes([TIMEOUT_MINUTES[minutes]]) + CRLF
+    return b"TIMER " + bytes([TIMEOUT_MINUTES[minutes]]) + CRLF
 
 
 class Readiness(IntEnum):

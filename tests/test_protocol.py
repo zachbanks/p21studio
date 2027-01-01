@@ -58,4 +58,4 @@ def test_length_dots():
 
 def test_settings_commands_use_raw_bytes():
     assert protocol.beep_command(False) == b"BEEP \x00\r\n"
-    assert protocol.timeout_command(60) == b"TIMEOUT \x03\r\n"
+    assert protocol.timeout_command(60) == b"TIMER \x03\r\n"
