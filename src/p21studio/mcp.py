@@ -27,7 +27,7 @@ DESIGN_GUIDE = """\
 - Elements are drawn in order (later = on top). Every element except "line" has a box x, y, w, h.
 - text: size "auto" (default) picks the largest font that fits the box; wrap=true wraps to the box width.
   Use bold=true for small text. Text under ~12 dots tall gets hard to read. "\\n" = new line.
-  vertical=true gives Japanese vertical writing. Fonts: "auto" picks an installed Japanese-capable font.
+  vertical=true gives Japanese vertical writing. Fonts: "auto" picks a Latin font when it can draw all the text, else an installed Japanese-capable font.
 - qr: needs at least 2 dots per module. A short URL (25 modules) needs a box >= 50 dots; use 76-90 on 14 mm tape.
 - barcode: code128 needs roughly (11 * chars + 35) dots of width at 1 dot per module; prefer 2+ dots per module.
 - rect/ellipse: stroke width in dots, fill=true for solid. color="white" draws white on top of black (knock-out).
