@@ -1,7 +1,8 @@
 """`p21 hold`: keep one printer connection open and print one job per input line.
 
 A new connection takes seconds on Bluetooth LE. A service that holds the connection
-prints at once. Each input line is a JSON object: {"source": "<label file>", "values": {...}}.
+prints at once. Each input line is a JSON object: {"source": "<label file>", "values": {...}, "copies": 1}.
+`values` and `copies` are optional.
 Each output line is a JSON object: first a `connected` event, then one result per job.
 """
 
@@ -41,7 +42,8 @@ def _print(printer: P21, line: str) -> dict:
     """Print one job. A connection error is not caught here: the connection is then unusable."""
     try:
         job = json.loads(line)
-        return api.print_labels(api.load_source(job["source"]), values=job.get("values"), printer=printer)
+        label = api.load_source(job["source"])
+        return api.print_labels(label, copies=job.get("copies"), values=job.get("values"), printer=printer)
     except PrinterNotReady as e:
         return {"ok": False, "error": "not_ready", "message": str(e)}
     except (labelmod.LabelError, protocol.ProtocolError, ValueError, TypeError, KeyError, OSError) as e:
