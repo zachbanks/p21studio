@@ -58,3 +58,10 @@ def test_a_print_on_a_lost_connection_is_reported_and_ends_hold(tmp_path):
 
     assert code == 4
     assert out == [{"ok": False, "error": "connection", "message": "link lost"}]
+
+
+def test_a_job_can_ask_for_several_copies(tmp_path):
+    code, out = run(tmp_path, [{"values": {"name": "one"}, "copies": 3}, {"values": {"name": "two"}}, None])
+
+    assert code == 0
+    assert [result["sheets"] for result in out] == [3, 1]
